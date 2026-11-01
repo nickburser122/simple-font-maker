@@ -37,7 +37,7 @@ export const steps: StepInfo[] = [
     id: 'export',
     label: 'Export',
     title: 'Export the font',
-    lede: 'name the font and download the .otf. save the project to keep working later.',
+    lede: 'name the font and download it as .otf, .ttf, .woff or .woff2. save the project to keep working later.',
     empty: 'nothing to export yet.',
   },
 ];

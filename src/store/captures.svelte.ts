@@ -6,6 +6,7 @@ import { extract, load, release } from '../worker/client';
 import { idbDelete, idbSet } from './idb';
 import { project } from './project.svelte';
 import { settings } from './settings.svelte';
+import { writer } from './writer.svelte';
 
 export interface Capture {
   id: number;
@@ -17,6 +18,7 @@ export interface Capture {
   corners: Pt[];
   detected: boolean;
   autoPage: boolean;
+  unsaved: boolean;
   status: 'loading' | 'ready' | 'working' | 'failed';
   cells: CellResult[];
   lowInk: boolean;
@@ -117,14 +119,24 @@ export async function addFile(file: Blob, init: AddInit = {}): Promise<void> {
     corners: (init.corners ?? fallback).map((p) => [...p] as Pt),
     detected: init.detected ?? false,
     autoPage: init.page === undefined,
+    unsaved: init.uid === undefined && !writer.owned,
     status: 'loading',
     cells: [],
     lowInk: false,
     error: '',
   });
-  if (!init.uid) idbSet(`photo:${uid}`, file).catch(() => undefined);
+  if (init.uid === undefined && writer.owned) {
+    idbSet(`photo:${uid}`, file).catch(() => {
+      const it = find(id);
+      if (it) it.unsaved = true;
+    });
+  }
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (!find(id)) {
+      bitmap.close();
+      return;
+    }
     const res = await load(id, bitmap);
     const it = find(id);
     if (!it) return;
@@ -155,6 +167,7 @@ export function addRestored(init: Required<AddInit> & { cells: CellResult[] }): 
     corners: init.corners.map((p) => [...p] as Pt),
     detected: init.detected,
     autoPage: false,
+    unsaved: false,
     status: 'ready',
     cells: init.cells,
     lowInk: false,
@@ -167,7 +180,7 @@ export function clearCaptures(deletePhotos = true): void {
     if (it.url) URL.revokeObjectURL(it.url);
     tokens.delete(it.id);
     if (!it.restored) release(it.id);
-    if (deletePhotos) idbDelete(`photo:${it.uid}`).catch(() => undefined);
+    if (deletePhotos && writer.owned) idbDelete(`photo:${it.uid}`).catch(() => undefined);
   }
   captures.items.splice(0);
 }
@@ -195,7 +208,7 @@ export function removeCapture(id: number): void {
   const [gone] = captures.items.splice(i, 1);
   tokens.delete(id);
   if (!gone.restored) release(id);
-  idbDelete(`photo:${gone.uid}`).catch(() => undefined);
+  if (writer.owned) idbDelete(`photo:${gone.uid}`).catch(() => undefined);
 }
 
 export function rerunAll(): void {

@@ -14,7 +14,7 @@
   <div class="grid">
     <div class="secnum" aria-hidden="true">{String(step.n).padStart(2, '0')}</div>
     <div class="secbody">
-      <h1 id="h-{step.id}">{step.title}</h1>
+      <h1 id="h-{step.id}" tabindex="-1">{step.title}</h1>
       <p class="lede">{step.lede}</p>
     </div>
   </div>

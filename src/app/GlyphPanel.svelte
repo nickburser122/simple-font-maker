@@ -3,6 +3,7 @@
   import { MAX_ALTS } from '../font/alternates';
   import { altsFor, chosenFor, sourceLabel, sourcesFor } from '../store/glyphs';
   import { patchGlyph, resetGlyph, settings, DEFAULT_ADJUST } from '../store/settings.svelte';
+  import { LIMITS, clamp } from '../store/limits';
 
   let { unicode, char }: { unicode: number; char: string } = $props();
 
@@ -20,8 +21,17 @@
   }
 
   function bearing(e: Event, key: 'lsb' | 'rsb'): void {
-    const v = (e.currentTarget as HTMLInputElement).value.trim();
-    patchGlyph(unicode, { [key]: v === '' ? null : Number(v) });
+    const el = e.currentTarget as HTMLInputElement;
+    const v = el.value.trim();
+    const n = Number(v);
+    if (v === '' || !Number.isFinite(n)) {
+      el.value = '';
+      patchGlyph(unicode, { [key]: null });
+      return;
+    }
+    const next = Math.round(clamp(n, LIMITS.bearing));
+    el.value = String(next);
+    patchGlyph(unicode, { [key]: next });
   }
 </script>
 
@@ -40,11 +50,11 @@
   <div class="opts">
     <label class="field">
       <span class="meta">lsb</span>
-      <input type="number" placeholder="default" value={a.lsb ?? ''} onchange={(e) => bearing(e, 'lsb')} />
+      <input type="number" placeholder="default" min={LIMITS.bearing[0]} max={LIMITS.bearing[1]} value={a.lsb ?? ''} onchange={(e) => bearing(e, 'lsb')} />
     </label>
     <label class="field">
       <span class="meta">rsb</span>
-      <input type="number" placeholder="default" value={a.rsb ?? ''} onchange={(e) => bearing(e, 'rsb')} />
+      <input type="number" placeholder="default" min={LIMITS.bearing[0]} max={LIMITS.bearing[1]} value={a.rsb ?? ''} onchange={(e) => bearing(e, 'rsb')} />
     </label>
   </div>
 

@@ -4,6 +4,8 @@ import type { BuildSettings } from '../font/build';
 import type { Mode } from '../vision/types';
 import { DEFAULT_SETTINGS } from './defaults';
 import { fontSettings } from './font.svelte';
+import { clampSettings } from './limits';
+import { DEFAULT_META, isValidVersion } from './meta';
 
 export interface GlyphAdjust {
   dy: number;
@@ -43,7 +45,10 @@ function sync(): void {
 }
 
 export function loadSettings(s: Partial<Settings>): void {
-  Object.assign(settings, { ...structuredClone(DEFAULT_SETTINGS), ...s, glyphs: structuredClone(s.glyphs ?? {}) });
+  Object.assign(
+    settings,
+    clampSettings({ ...structuredClone(DEFAULT_SETTINGS), ...s, glyphs: structuredClone(s.glyphs ?? {}) }),
+  );
 }
 
 export function resetSettings(): void {
@@ -89,7 +94,7 @@ export function buildSettings(): BuildSettings {
     designer: fontSettings.designer,
     copyright: fontSettings.copyright,
     license: fontSettings.license,
-    version: fontSettings.fontVersion,
+    version: isValidVersion(fontSettings.fontVersion) ? fontSettings.fontVersion.trim() : DEFAULT_META.fontVersion,
     lsb: SIDE_BEARING + settings.spacing,
     rsb: SIDE_BEARING + settings.spacing,
     space: settings.space,

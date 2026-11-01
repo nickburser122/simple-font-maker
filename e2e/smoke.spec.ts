@@ -340,3 +340,185 @@ test.describe('keyboard', () => {
     await expect(spacing).not.toHaveValue('0');
   });
 });
+
+test.describe('system theme', () => {
+  test('follows the OS live, and an explicit choice beats it', async ({ page }) => {
+    const paper = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim());
+    const color = () => page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'));
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    expect(await paper()).toBe('#f3f0e8');
+    expect(await color()).toBe('#f3f0e8');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(paper).toBe('#121211');
+    await expect.poll(color).toBe('#121211');
+    await page.locator('.themes .toggle', { hasText: /^light$/ }).click();
+    expect(await paper()).toBe('#f3f0e8');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.locator('.themes .toggle', { hasText: /^dark$/ }).click();
+    expect(await paper()).toBe('#121211');
+    await page.locator('.themes .toggle', { hasText: /^system$/ }).click();
+    expect(await paper()).toBe('#f3f0e8');
+  });
+
+  test('starts in dark with no flash when the OS is dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => {
+      (window as unknown as { __first: string }).__first = '';
+      document.addEventListener('DOMContentLoaded', () => {
+        (window as unknown as { __first: string }).__first = getComputedStyle(document.documentElement).backgroundColor;
+      });
+    });
+    await page.goto('/');
+    expect(await page.evaluate(() => (window as unknown as { __first: string }).__first)).toBe('rgb(18, 18, 17)');
+  });
+});
+
+test('changing step moves focus to the new heading', async ({ page }) => {
+  await page.goto('/');
+  await go(page, 'capture');
+  await expect(page.locator('#h-capture')).toBeFocused();
+  await go(page, 'export');
+  await expect(page.locator('#h-export')).toBeFocused();
+});
+
+test('an invalid version blocks the downloads until it is fixed', async ({ page, context }) => {
+  await page.goto('/');
+  const sheet = await filledSheet(context, await templateSvg(page, 0), 12);
+  await go(page, 'capture');
+  await upload(page, 'sheet.png', sheet);
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
+  await go(page, 'export');
+  const otf = page.getByRole('button', { name: 'download .otf', exact: true });
+  await expect(otf).toBeEnabled();
+  const version = page.getByLabel('version');
+  await version.fill('v2');
+  await expect(otf).toBeDisabled();
+  await expect(page.getByText('use a number like 1.000')).toBeVisible();
+  await version.fill('2.5');
+  await expect(otf).toBeEnabled();
+  await expect(page.getByText('use a number like 1.000')).toHaveCount(0);
+});
+
+test('opening a project asks before replacing the current work', async ({ page, context }) => {
+  await page.goto('/');
+  const sheet = await filledSheet(context, await templateSvg(page, 0), 12);
+  await go(page, 'capture');
+  await upload(page, 'sheet.png', sheet);
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
+  await go(page, 'export');
+  const project = await downloaded(page, 'save project');
+  const chooser = page.locator('input[type=file][accept*=fontproject]');
+  await chooser.setInputFiles({ name: 'saved.fontproject', mimeType: 'application/json', buffer: project });
+  await expect(page.getByText(/replace the current photos and glyphs with saved\.fontproject\?/)).toBeVisible();
+  await page.getByRole('button', { name: 'cancel' }).click();
+  await expect(page.getByText(/replace the current photos/)).toHaveCount(0);
+  await expect(page.locator('#h-export')).toBeVisible();
+  await chooser.setInputFiles({ name: 'saved.fontproject', mimeType: 'application/json', buffer: project });
+  await page.getByRole('button', { name: 'yes, replace' }).click();
+  await expect(page.locator('.tile')).toHaveCount(72, { timeout: 30_000 });
+});
+
+async function savedSession(page: Page): Promise<{ captures: number; withCells: number }> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('hfm', 1);
+        open.onerror = () => resolve({ captures: -1, withCells: -1 });
+        open.onsuccess = () => {
+          const db = open.result;
+          const get = db.transaction('kv').objectStore('kv').get('project');
+          get.onerror = () => resolve({ captures: -1, withCells: -1 });
+          get.onsuccess = () => {
+            const v = get.result as { captures: { cells?: unknown[] }[] } | undefined;
+            db.close();
+            resolve({
+              captures: v?.captures.length ?? 0,
+              withCells: v?.captures.filter((c) => c.cells && c.cells.length > 0).length ?? 0,
+            });
+          };
+        };
+      }),
+  );
+}
+
+test('a photo the browser cannot store is flagged and its glyphs survive a reload', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (typeof key === 'string' && key.startsWith('photo:')) throw new DOMException('full', 'QuotaExceededError');
+      return put.call(this, value, key);
+    };
+  });
+  await page.goto('/');
+  const sheet = await filledSheet(context, await templateSvg(page, 0), 12);
+  await go(page, 'capture');
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await upload(page, 'sheet.png', sheet);
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('status')).toContainText("1 photo couldn't be stored");
+  await expect.poll(async () => (await savedSession(page)).withCells, { timeout: 15_000 }).toBe(1);
+  await page.reload();
+  await go(page, 'capture');
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('photo not stored. the glyphs were kept.')).toBeVisible();
+});
+
+test('a failing session save is reported', async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (key === 'project') throw new DOMException('full', 'QuotaExceededError');
+      return put.call(this, value, key);
+    };
+  });
+  await page.goto('/');
+  await go(page, 'capture');
+  await upload(page, 'blank.png', Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  ));
+  await expect(page.getByRole('status')).toContainText("your work couldn't be saved in this browser", { timeout: 15_000 });
+});
+
+test('a second tab does not overwrite what the first tab saved', async ({ page, context }) => {
+  await page.goto('/');
+  const sheet = await filledSheet(context, await templateSvg(page, 0), 12);
+  await go(page, 'capture');
+  await upload(page, 'sheet.png', sheet);
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
+  await expect.poll(async () => (await savedSession(page)).captures, { timeout: 15_000 }).toBe(1);
+  await expect(page.getByRole('status')).toHaveCount(0);
+
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.getByRole('status')).toContainText('open in another tab');
+  await second.getByRole('button', { name: 'erase everything' }).click();
+  await second.getByRole('button', { name: 'yes, erase' }).click();
+  await second.waitForTimeout(1500);
+  expect((await savedSession(second)).captures).toBe(1);
+  await second.close();
+
+  await page.reload();
+  await go(page, 'capture');
+  await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('is installable: manifest, icons and precache are served', async ({ page, request }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel=manifest]').getAttribute('href');
+  expect(href).toBe('./manifest.webmanifest');
+  const res = await request.get('/manifest.webmanifest');
+  expect(res.ok()).toBe(true);
+  const manifest = await res.json();
+  for (const icon of manifest.icons as { src: string }[]) {
+    const r = await request.get(`/${icon.src}`);
+    expect(r.ok(), icon.src).toBe(true);
+    expect(r.headers()['content-type']).toContain('image/png');
+  }
+  const sw = await (await request.get('/sw.js')).text();
+  expect(sw).toContain('manifest.webmanifest');
+  expect(sw).toContain('icons/icon-512.png');
+  expect(await page.locator('link[rel=apple-touch-icon]').getAttribute('href')).toBe('./icons/apple-touch-icon.png');
+});

@@ -15,6 +15,15 @@
   import { fontSettings } from '../store/font.svelte';
 
   const current = $derived(steps[nav.step - 1]);
+  let shown = nav.step;
+
+  $effect(() => {
+    const n = nav.step;
+    if (n === shown) return;
+    shown = n;
+    window.scrollTo(0, 0);
+    document.getElementById(`h-${steps[n - 1].id}`)?.focus({ preventScroll: true });
+  });
 
   $effect(() => {
     void loadSession();

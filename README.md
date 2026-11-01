@@ -48,6 +48,16 @@ Automatic thresholding flattens uneven lighting by dividing each cell by a per-b
 
 The footer switch offers system, light and dark. The choice is stored in `localStorage`, applied before first paint by `public/theme-init.js`, follows OS changes while on system, and syncs across tabs. Scans and template sheets stay paper-white in both themes.
 
+## Saving and tabs
+
+Work is saved in the browser (IndexedDB) a moment after each change, so a reload picks up where you left off. Photos are stored next to the session. If the browser refuses to store a photo (storage full), the footer says so and the traced glyphs for that photo are kept in the session instead; only the photo itself is lost on reload. If the session itself cannot be saved, the footer says that too: use **save project** on the export step to keep a copy.
+
+Only one tab writes the saved session at a time (a Web Lock held for the life of the tab). A second tab opened on the same site can read and work, but its changes are not saved and it cannot erase the stored project; the footer tells you so. Close the other tab and reload to continue there. Browsers without the Web Locks API save from every tab.
+
+## Install
+
+The app is an installable web app: it ships a manifest and icons, and the service worker caches every file after the first visit, so it also works offline. Use your browser's install option, or add it to the home screen on a phone.
+
 ## Development
 
 ```

@@ -9,6 +9,10 @@ export const DEFAULT_META: FontMeta = { copyright: '', license: '', fontVersion:
 export const VERSION_PATTERN = /^\d{1,3}\.\d{1,3}$/;
 export const META_MAX = 200;
 
+export function isValidVersion(v: string): boolean {
+  return VERSION_PATTERN.test(v.trim());
+}
+
 function text(v: unknown): string {
   return typeof v === 'string' ? v.trim().slice(0, META_MAX) : '';
 }

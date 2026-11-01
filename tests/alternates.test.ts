@@ -153,6 +153,7 @@ function capture(id: number, page: number, cells: CellResult[]): Capture {
     ],
     detected: true,
     autoPage: false,
+    unsaved: false,
     status: 'ready',
     cells,
     lowInk: false,

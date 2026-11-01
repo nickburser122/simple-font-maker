@@ -10,10 +10,11 @@ import { parseProjectFile, type ProjectFile } from './project-file';
 import { readSession, type IdbProject } from './session';
 import { project } from './project.svelte';
 import { loadSettings, resetSettings, settings, type Settings } from './settings.svelte';
+import { claimWriter, writer } from './writer.svelte';
 
 const KEY = 'project';
 
-export const persistState = $state({ ready: false });
+export const persistState = $state({ ready: false, saveFailed: false });
 
 export function currentProject(): IdbProject | null {
   if (captures.items.length === 0) return null;
@@ -35,21 +36,36 @@ export function currentProject(): IdbProject | null {
         page: c.page,
         corners: $state.snapshot(c.corners) as Pt[],
         detected: c.detected,
-        cells: c.restored ? ($state.snapshot(c.cells) as CellResult[]) : undefined,
+        cells:
+          c.restored || (c.unsaved && c.status === 'ready' && c.cells.length > 0)
+            ? ($state.snapshot(c.cells) as CellResult[])
+            : undefined,
       })),
   };
 }
 
 export async function saveSession(p: IdbProject | null): Promise<void> {
+  if (!writer.owned) return;
   try {
     if (p) await idbSet(KEY, p);
     else await idbDelete(KEY);
+    persistState.saveFailed = false;
+  } catch {
+    persistState.saveFailed = true;
+  }
+}
+
+async function requestPersistence(): Promise<void> {
+  try {
+    await navigator.storage?.persist?.();
   } catch {
     return;
   }
 }
 
 export async function loadSession(): Promise<void> {
+  await claimWriter();
+  if (writer.owned) void requestPersistence();
   try {
     const p = readSession(await idbGet<unknown>(KEY));
     if (p) {
@@ -150,10 +166,12 @@ export async function importProject(text: string): Promise<void> {
 
 export async function eraseEverything(): Promise<void> {
   persistState.ready = false;
-  try {
-    await idbErase();
-  } catch {
-    persistState.ready = true;
+  if (writer.owned) {
+    try {
+      await idbErase();
+    } catch {
+      persistState.ready = true;
+    }
   }
   clearCaptures(false);
   project.setId = 'basic';

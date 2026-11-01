@@ -649,6 +649,10 @@ input[type='range']::-moz-range-thumb {
   flex-wrap: wrap;
 }
 
+.foot > .notes {
+  flex: 1 1 100%;
+}
+
 .erase,
 .themes {
   display: flex;

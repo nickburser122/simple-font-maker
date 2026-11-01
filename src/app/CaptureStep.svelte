@@ -34,7 +34,9 @@
   async function startCamera(): Promise<void> {
     camError = '';
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
+      });
     } catch {
       camError = 'camera unavailable.';
     }
@@ -46,7 +48,7 @@
   }
 
   function snap(): void {
-    if (!video) return;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
     const cv = document.createElement('canvas');
     cv.width = video.videoWidth;
     cv.height = video.videoHeight;
@@ -87,7 +89,7 @@
           {it.detected ? 'markers detected.' : 'drag the corners onto the four black squares. tl is the one with a white hole.'}
         </p>
         {:else}
-          <p class="meta">photo not stored. glyphs restored from the project file.</p>
+          <p class="meta">photo not stored. the glyphs were kept.</p>
         {/if}
       </div>
       <div class="info">
