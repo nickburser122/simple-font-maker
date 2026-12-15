@@ -20,20 +20,22 @@
 <section class="workspace" aria-labelledby="h-print">
  <div class="config">
   <div class="kicker">Step 01 / 04</div>
-  <h1 id="h-print" tabindex="-1">Print your <em>sheet<svg viewBox="0 0 175 16" aria-hidden="true"><path d="M3 13Q74 -2 171 6Q90 5 41 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></em></h1>
-  <p class="intro">Choose your characters and paper size, then fill in each box by hand with a dark pen.</p>
+  <h1 id="h-print" tabindex="-1">Create your <em>font<svg viewBox="0 0 175 16" aria-hidden="true"><path d="M3 13Q74 -2 171 6Q90 5 41 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></em></h1>
+  <p class="intro">Choose a character set, then draw on screen or print a sheet to fill in by hand.</p>
   <div class="group" role="group" aria-labelledby="l-set"><div class="label" id="l-set">Character set</div>
    <div class="sets">{#each Object.values(SETS) as set,i}
     <button aria-label={set.label.toLowerCase()} aria-pressed={project.setId===set.id} onclick={()=>{page=0;project.setId=set.id}}><strong>{['Aa','&?','Àß'][i]}</strong><b>{set.label}</b><small>{set.chars.length} glyphs</small></button>
    {/each}</div>
   </div>
+  <div class="instead"><button onclick={()=>pad.showModal()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3a2 2 0 0 1 3 3L7 19l-5 2zM14 6l4 4M11 21q3-4 6-1t5-2"/></svg>Draw on screen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+  <div class="divider">or use paper</div>
   <div class="group" role="group" aria-labelledby="l-paper"><div class="label" id="l-paper">Paper size</div>
    <div class="sizes">{#each Object.values(PAPERS) as p}
     <button aria-label={p.label.toLowerCase()} aria-pressed={project.paper===p.id} onclick={()=>{page=0;project.paper=p.id}}><i></i><b>{p.label}</b><small>{p.id==='a4'?'210 × 297 mm':'8.5 × 11 in'}</small></button>
    {/each}</div>
   </div>
   <div class="outputs"><button class="printbtn" aria-label="print the sheet" onclick={()=>window.print()}><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>Print sheet</button><button onclick={download}><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download SVG</button></div>
-  <p class="instead">No printer? <button onclick={()=>pad.showModal()}>Draw on screen <span>↗</span></button></p>
+
  </div>
  <div class="desk">
   <div class="deskhead"><span>Sheet preview</span><button title="Enlarge sheet" aria-label="Enlarge sheet" onclick={()=>zoom.showModal()}><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>

@@ -19,7 +19,7 @@ async function start(){
  const text=k=>fflate.strFromU8(files[k])
  const url=p=>new URL(p,location.href).href
  const style=document.createElement('style')
- style.textContent=['tokens','base','components','studio'].map(k=>text('src/styles/'+k+'.css')).join('\n').replace(/\/fonts\/([\w.-]+)/g,(_,p)=>URL.createObjectURL(new Blob([files['public/fonts/'+p]],{type:'font/woff2'})))
+ style.textContent=['tokens','base','components','studio','pad'].map(k=>text('src/styles/'+k+'.css')).join('\n').replace(/\/fonts\/([\w.-]+)/g,(_,p)=>URL.createObjectURL(new Blob([files['public/fonts/'+p]],{type:'font/woff2'})))
  document.head.append(style)
  const transform=(s,plugins)=>Babel.transform(s,{plugins,comments:false,compact:true}).code
  for(const p of Object.keys(files)){

@@ -1,23 +1,2 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
-    />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f3f0e8" />
-    <meta name="description" content="Turn your handwriting into an installable font. Everything runs in your browser; photos are never uploaded." />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <script src="/theme-init.js"></script>
-    <title>Inkwell — Handwriting Font Maker</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23161514'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23F3F0E8'/%3E%3C/svg%3E" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inkwell — Handwriting Font Maker</title><script src="theme-init.js"></script><style>body{margin:0;background:#faf9f5}#boot{height:95vh;display:grid;place-content:center;text-align:center;font:italic bold 42px Georgia;color:#22221f}#boot:after{content:'';height:3px;background:#fa5521;transform:rotate(-4deg);border-radius:80%}</style><script defer src="unzip.js"></script><script defer src="compiler.js"></script><script defer src="babel.js"></script></head><body><div id="boot" role="status">Inkwell</div><ink-app></ink-app><script type="module" src="start.js"></script></body></html>
