@@ -34,7 +34,7 @@
     </div>
   {/if}
   <p class="meta">
-    Runs entirely in this tab. Nothing is uploaded. You can check: open your browser's network panel.
+    Private by design. Your files stay in this browser.
   </p>
   <div class="tools">
     <ThemeSwitch />

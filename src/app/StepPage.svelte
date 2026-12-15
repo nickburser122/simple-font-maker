@@ -2,7 +2,6 @@
   import type { StepInfo } from './steps';
   import { steps } from './steps';
   import { nav } from '../store/nav.svelte';
-  import TemplateStep from './TemplateStep.svelte';
   import CaptureStep from './CaptureStep.svelte';
   import ExportStep from './ExportStep.svelte';
   import RefineStep from './RefineStep.svelte';
@@ -22,9 +21,7 @@
   <div class="grid">
     <div class="canvas filled">
       <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
-      {#if step.n === 1}
-        <TemplateStep />
-      {:else if step.n === 2}
+      {#if step.n === 2}
         <CaptureStep />
       {:else if step.n === 3}
         <RefineStep />

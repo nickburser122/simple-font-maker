@@ -11,7 +11,7 @@
       aria-current={nav.step === s.n ? 'step' : undefined}
       onclick={() => (nav.step = s.n)}
     >
-      <span class="num">{String(s.n).padStart(2, '0')}</span> {s.label}
+      <span class="num">{s.n}</span> {s.label}
     </button>
     {#if i < steps.length - 1}<span class="dash" aria-hidden="true">—</span>{/if}
   {/each}

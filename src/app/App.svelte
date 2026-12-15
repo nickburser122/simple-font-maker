@@ -1,5 +1,6 @@
 <script lang="ts">
-  import StepBar from './StepBar.svelte';
+  import Studio from './Studio.svelte';
+  import TemplateStep from './TemplateStep.svelte';
   import StepPage from './StepPage.svelte';
   import Footer from './Footer.svelte';
   import PrintRoot from './PrintRoot.svelte';
@@ -70,13 +71,10 @@
 </script>
 
 <div class="page">
-  <header class="top">
-    <span class="wordmark">handwriting font maker</span>
-    <StepBar />
-  </header>
+  <Studio />
   <main>
     {#key nav.step}
-      <StepPage step={current} />
+      {#if nav.step === 1}<TemplateStep />{:else}<StepPage step={current} />{/if}
     {/key}
   </main>
   <Footer />

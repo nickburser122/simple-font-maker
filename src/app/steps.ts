@@ -21,7 +21,7 @@ export const steps: StepInfo[] = [
     id: 'capture',
     label: 'Capture',
     title: 'Capture the pages',
-    lede: 'photograph or scan each filled sheet. add as many pages as the set needs.',
+    lede: 'Photograph or scan each filled sheet. Add as many pages as the set needs.',
     empty: 'no pages added.',
   },
   {
@@ -29,7 +29,7 @@ export const steps: StepInfo[] = [
     id: 'refine',
     label: 'Refine',
     title: 'Refine the glyphs',
-    lede: 'check every traced glyph against the preview. adjust spacing and smoothness until the text reads well.',
+    lede: 'Check every traced glyph against the preview. Adjust spacing and smoothness until the text reads well.',
     empty: '0 of 0 glyphs found.',
   },
   {
@@ -37,7 +37,7 @@ export const steps: StepInfo[] = [
     id: 'export',
     label: 'Export',
     title: 'Export the font',
-    lede: 'name the font and download it as .otf, .ttf, .woff or .woff2. save the project to keep working later.',
+    lede: 'Name the font and download it as .otf, .ttf, .woff or .woff2. Save the project to keep working later.',
     empty: 'nothing to export yet.',
   },
 ];
