@@ -66,9 +66,7 @@ The app is an installable web app: it ships a manifest and icons, and the servic
 
 ## Development
 
-Source: https://github.com/nickburser122/simple-font-maker at 07e9e17d9e146b63dadb758dbd8cc62f4771ab09. No new public deployment. The static workspace entry is `index.html` at `/`, served over HTTP. It runs the upstream browser compiler with local changes over `upstream.zip`. The static preview does not register the production service worker. Use Download source ZIP in the footer for the unpacked Vite project with all changes. If using the static workspace checkout directly, run `python3 prepare.py` in a disposable copy first; it expands missing source and replaces the preview entry with the Vite entry. Skip this for the downloaded Vite project.
-
-Both CI jobs use Ubuntu 24.04 to support the locked Playwright Chromium installer. Next: run both jobs on GitHub and verify touch and stylus behavior on physical devices. Editable stroke history is not yet included in project files.
+Both CI jobs use Ubuntu 24.04 to support the locked Playwright Chromium installer. Next: verify touch and stylus behavior on physical devices. Editable stroke history is not yet included in project files.
 
 ```
 npm install
