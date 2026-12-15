@@ -1,10 +1,6 @@
-# Inkwell 0.3.0 · static preview
+# Inkwell
 
-Open `index.html` via HTTP. The footer’s **Download source ZIP** assembles the native Svelte/Vite tree for GitHub. Run the npm commands below in that extracted directory, not in this preview wrapper. No production URL has been deployed here.
-
-`source.zip` is the unchanged upstream snapshot from https://github.com/nickburser122/simple-font-maker at df8668b1df27707f81f1592d540fb041cc6b318a. `build.js` overlays the studio components, typography, proof controls and tests; `start.js` compiles them for this static preview only. The upstream installation and offline behavior described below applies to the Vite production build, not the preview.
-
-Print now includes an example toggle, enlarged and paged previews and an on-screen ink pad. Pad strokes are temporary until submitted to Capture; submitting creates local sheet images using the existing project and IndexedDB paths. Proof text presets, inverse colors and tracking are preview-only. The preview was checked on desktop and mobile and with a one-letter export to all formats. Run the native checks and full test suite before release.
+Choose Print → Draw on screen for on-screen lettering. The pad holds temporary strokes while you stay in Print. Add drawings to Capture to save them as regular sheets before leaving the step. Refine includes proof presets, tracking and inverse previews.
 
 # Handwriting Font Maker
 

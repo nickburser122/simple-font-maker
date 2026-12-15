@@ -36,7 +36,7 @@ async function filledSheet(ctx: BrowserContext, svg: string, fontSize: number): 
 }
 
 async function templateSvg(page: Page, index: number): Promise<string> {
-  return page.locator('.paper svg').nth(index).evaluate((el) => el.outerHTML);
+  return page.locator('.printroot .sheet svg').nth(index).evaluate((el) => el.outerHTML);
 }
 
 async function upload(page: Page, name: string, buffer: Buffer): Promise<void> {
@@ -119,15 +119,15 @@ test('a missing sheet lists what will be left out', async ({ page, context }) =>
   await upload(page, 'sheet.png', sheet);
   await expect(page.getByText('72 of 72 glyphs found')).toBeVisible({ timeout: 60_000 });
   await go(page, 'print');
-  await page.locator('.toggle', { hasText: /^extended$/ }).click();
+  await page.getByRole('button', { name: 'extended', exact: true }).click();
   await go(page, 'export');
   await expect(page.getByText(/left out: /)).toBeVisible();
 });
 
 test('detects which page of the latin set a photo shows', async ({ page, context }) => {
   await page.goto('/');
-  await page.locator('.toggle', { hasText: /^latin$/ }).click();
-  await expect(page.locator('.paper svg')).toHaveCount(2);
+  await page.getByRole('button', { name: 'latin', exact: true }).click();
+  await expect(page.locator('.printroot .sheet svg')).toHaveCount(2);
   const second = await filledSheet(context, await templateSvg(page, 1), 11);
   await go(page, 'capture');
   await upload(page, 'second.png', second);
